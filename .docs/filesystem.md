@@ -60,9 +60,8 @@ Every service in `/apps/deploy/<SERVICE_NAME>` follows these rules:
 | `/apps`, `/apps/deploy`, `/apps/secrets` | `itayvak`          | I edit these by hand, without `sudo`. `/apps/secrets/borg-passphrase` is mode `600`. |
 | `/apps/storage/backups`               | `itayvak`             | Borg runs as `itayvak`, so it must be able to write here.                    |
 | `/apps/data/siyuan`                   | `itayvak`             | The SiYuan container runs as UID 1000, which is `itayvak`.                   |
-| `/apps/data/chromium`                 | `itayvak`             | The Chromium container runs as UID 1000 (`PUID`/`PGID` in its compose file). |
 | `/apps/data/selfie-timelapse`, `/apps/storage/media/selfie-timelapse` | `itayvak` | The Selfie Timelapse container runs as UID 1000. Config in `data`, generated photos and videos in `storage`. |
-| `/apps/data/tinyauth`                 | `root`                | Session database of the TinyAuth container (`chromium/`), which runs as root. |
+| `/apps/data/tinyauth`                 | `root`                | Session database of the TinyAuth container (`tinyauth/`), which runs as root. |
 | `/apps/data/woodpecker/server`       | `itayvak`             | Woodpecker server database. The server container runs as UID 1000 (`user:` in its compose file). |
 | `/apps/data/woodpecker/agent`        | `root`                | Woodpecker agent ID. The agent container runs as root.                       |
 | `/apps/data/planka/app-data`          | `itayvak`             | The Planka container runs as UID 1000, so it needs to write uploads here.    |

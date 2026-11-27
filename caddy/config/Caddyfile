@@ -50,7 +50,7 @@ albums.itayvak.com {
     reverse_proxy album-player:80
 }
 
-# ---- Remote Chromium (WhatsApp Web from work), see chromium/REMOVE.md ----
+# ---- TinyAuth login (tinyauth/) and the sites behind it ----
 
 # Drops requests that didn't come through Cloudflare, and adds security headers.
 # Ranges from https://www.cloudflare.com/ips/ (checked 2026-10-19)
@@ -67,42 +67,26 @@ albums.itayvak.com {
     }
 }
 
-browser.itayvak.com {
+# TinyAuth login page
+auth.itayvak.com {
     # `route` keeps the order as written, so the Cloudflare check runs before anything else
     route {
         import cloudflare_only
 
-        # Ask TinyAuth whether the visitor is logged in. If not, it redirects to auth.itayvak.com.
-        # If yes, it returns the container's own credentials, which are copied into the request.
-        forward_auth chromium_tinyauth:3000 {
-            uri /api/auth/caddy
-            header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
-            copy_headers Authorization
-        }
-
-        reverse_proxy chromium:3000
-    }
-}
-
-# TinyAuth login page for browser.itayvak.com
-auth.itayvak.com {
-    route {
-        import cloudflare_only
-
-        reverse_proxy chromium_tinyauth:3000 {
+        reverse_proxy tinyauth:3000 {
             header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
         }
     }
 }
 
-# ---- Selfie Timelapse. Uses the TinyAuth login and (cloudflare_only) snippet from the Chromium section above ----
-
+# Selfie Timelapse
 timelapse.itayvak.com {
     route {
         import cloudflare_only
 
-        # The app has no login of its own, so TinyAuth guards it
-        forward_auth chromium_tinyauth:3000 {
+        # The app has no login of its own. Ask TinyAuth whether the visitor is logged in,
+        # and if not, redirect to auth.itayvak.com.
+        forward_auth tinyauth:3000 {
             uri /api/auth/caddy
             header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
         }

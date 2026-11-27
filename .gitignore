@@ -1,3 +1,2 @@
 headscale/**/*
 **/.env
-caddy/config/Caddyfile.bak-*

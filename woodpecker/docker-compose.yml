@@ -13,6 +13,12 @@ services:
       - WOODPECKER_GITHUB_SECRET=${WOODPECKER_GITHUB_SECRET}
       - WOODPECKER_ADMIN=itayvak
       - WOODPECKER_OPEN=false
+      # Only my own repos can be enabled
+      - WOODPECKER_REPO_OWNERS=itayvak
+      # New repos need my approval for every pull request (forks, Dependabot, ...). Pushes run directly.
+      - WOODPECKER_DEFAULT_APPROVAL_MODE=pull_requests
+      # No plugin may run privileged (privileged = root on the host). Defined but empty on purpose.
+      - WOODPECKER_PLUGINS_PRIVILEGED=
       - WOODPECKER_AGENT_SECRET=${WOODPECKER_AGENT_SECRET}
       - WOODPECKER_GRPC_SECRET=${WOODPECKER_GRPC_SECRET}
     volumes:

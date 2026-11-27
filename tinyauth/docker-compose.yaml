@@ -1,0 +1,37 @@
+services:
+  # Login page at auth.itayvak.com, for apps that have no login of their own.
+  # A normal web page with a session cookie, so it works in browsers that won't show basic auth prompts.
+  tinyauth:
+    image: ghcr.io/tinyauthapp/tinyauth:latest
+    container_name: tinyauth
+    restart: unless-stopped
+    environment:
+      - TINYAUTH_APPURL=https://auth.itayvak.com
+      - TINYAUTH_AUTH_USERS=${TINYAUTH_USERS}
+      - TINYAUTH_AUTH_SECURECOOKIE=true
+      # Only Caddy (on the homelab network) may tell TinyAuth the real client IP
+      - TINYAUTH_AUTH_TRUSTEDPROXIES=172.18.0.0/16
+      # 3 wrong passwords lock the username for 5 minutes
+      - TINYAUTH_AUTH_LOGINMAXRETRIES=3
+      - TINYAUTH_AUTH_LOGINTIMEOUT=300
+      # Log in again every 12 hours
+      - TINYAUTH_AUTH_SESSIONEXPIRY=43200
+      # Refuse any domain that isn't listed under apps below
+      - TINYAUTH_AUTH_ACLS_POLICY=deny
+      # Selfie Timelapse (selfie-timelapse/)
+      - TINYAUTH_APPS_TIMELAPSE_CONFIG_DOMAIN=timelapse.itayvak.com
+      - TINYAUTH_APPS_TIMELAPSE_USERS_ALLOW=itayvak
+      - TINYAUTH_ANALYTICS_ENABLED=false
+    volumes:
+      - /apps/data/tinyauth:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
