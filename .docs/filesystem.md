@@ -64,6 +64,7 @@ Every service in `/apps/deploy/<SERVICE_NAME>` follows these rules:
 | `/apps/data/tinyauth`                 | `root`                | Session database of the TinyAuth container (`tinyauth/`), which runs as root. |
 | `/apps/data/woodpecker/server`       | `itayvak`             | Woodpecker server database. The server container runs as UID 1000 (`user:` in its compose file). |
 | `/apps/data/woodpecker/agent`        | `root`                | Woodpecker agent ID. The agent container runs as root.                       |
+| `/apps/data/minecraft`               | `itayvak`             | Minecraft world and server files. The container runs as UID 1000. |
 | `/apps/data/planka/app-data`          | `itayvak`             | The Planka container runs as UID 1000, so it needs to write uploads here.    |
 | `/apps/deploy/immich-stack/logs`      | `itayvak`             | The Immich Stack container runs as UID 1000.                                 |
 | `/apps/data/immich`                   | UID `999`, mode `700` | The Immich PostgreSQL container owns it. Don't change this.                  |

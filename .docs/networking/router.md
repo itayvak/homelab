@@ -19,6 +19,8 @@ These are the ports Caddy publishes, see [Reverse proxy](reverse-proxy.md#how-ca
 !!! warning "Don't forward other ports"
     Immich also publishes port 2283 directly on the homelab, without HTTPS. This is on purpose, so that large uploads on the home network can bypass Cloudflare, see [Reverse proxy](reverse-proxy.md#immich). It is only meant for the local network, so don't forward it on the router. Everything from outside goes through Caddy.
 
+    The same goes for the Minecraft server's port 25565. It is only meant to be reached over Tailscale, see [Remote access](remote-access.md#minecraft).
+
 ## Fixed address
 
 The homelab has a reserved local IP address, so that DHCP doesn't change its address every so often:

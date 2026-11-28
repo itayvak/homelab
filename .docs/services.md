@@ -16,5 +16,6 @@ These are the services I currently have on the homelab:
 | Album Player | Spotify album picker (single static page) | [albums.itayvak.com](https://albums.itayvak.com)         | No          |
 | Selfie Timelapse | Makes timelapse videos of a person from Immich photos (login at auth.itayvak.com) | [timelapse.itayvak.com](https://timelapse.itayvak.com) | No |
 | Woodpecker CI | CI that runs pipelines for my GitHub repos (login with GitHub) | [ci.itayvak.com](https://ci.itayvak.com) | No |
+| Minecraft    | Vanilla Minecraft 1.6.4 server, whitelist only. Tailscale only, not public, see [Remote access](networking/remote-access.md#minecraft) | `mc.itayvak.com:25565` | No |
 
 Backups are described in [Backups](backups/index.md).

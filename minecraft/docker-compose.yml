@@ -1,0 +1,30 @@
+services:
+  minecraft:
+    # Minecraft 1.6.4 needs Java 8
+    image: itzg/minecraft-server:2026.11.1-java8
+    container_name: minecraft
+    restart: unless-stopped
+    # Raw TCP, so it can't go through Cloudflare or Caddy. Published on the host and NOT
+    # forwarded on the router, so it is only reachable over Tailscale (and the home LAN).
+    ports:
+      - "25565:25565"
+    environment:
+      - EULA=TRUE
+      - TYPE=VANILLA
+      - VERSION=1.6.4
+      - MEMORY=2G
+      # Runs as UID 1000 (itayvak), the image default
+      - UID=1000
+      - GID=1000
+      - MOTD=itays forever world :)
+      - DIFFICULTY=normal
+      - MAX_PLAYERS=10
+      - ONLINE_MODE=TRUE
+      # Only whitelisted players can join. Comma-separated usernames.
+      - ENABLE_WHITELIST=TRUE
+      - ENFORCE_WHITELIST=TRUE
+      - WHITELIST=itaypoo
+    volumes:
+      - /apps/data/minecraft:/data
+    stdin_open: true
+    tty: true
