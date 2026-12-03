@@ -1,0 +1,34 @@
+services:
+  # Remote Chromium at browser.itayvak.com, for browsing from the work PC through the homelab.
+  # The picture is streamed over a websocket, so it goes through Cloudflare and Caddy like any web page.
+  chromium:
+    image: lscr.io/linuxserver/chromium:latest
+    container_name: chromium
+    restart: unless-stopped
+    # Chromium crashes with Docker's default 64 MB of shared memory
+    shm_size: "1gb"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jerusalem
+      # The container's own login. I never type it: TinyAuth hands it to Caddy, which adds it to every request.
+      # The same values are in tinyauth/.env as BROWSER_USER and BROWSER_PASSWORD.
+      - CUSTOM_USER=${CUSTOM_USER}
+      - PASSWORD=${PASSWORD}
+      # The sidebar's file panel serves ~/Desktop by default, but Chromium saves downloads to ~/Downloads.
+      # Point the panel at Downloads, so downloads can be fetched to the PC and uploads land there too.
+      - FILE_MANAGER_PATH=/config/Downloads
+    volumes:
+      # Browser profile (logins, history, bookmarks) and downloads
+      - /apps/data/chromium:/config
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 3g
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

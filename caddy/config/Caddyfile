@@ -95,6 +95,23 @@ timelapse.itayvak.com {
     }
 }
 
+# Remote Chromium (chromium/), for browsing from the work PC through the homelab
+browser.itayvak.com {
+    route {
+        import cloudflare_only
+
+        # Ask TinyAuth whether the visitor is logged in. If not, it redirects to auth.itayvak.com.
+        # If yes, it returns the container's own credentials, which are copied into the request.
+        forward_auth tinyauth:3000 {
+            uri /api/auth/caddy
+            header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
+            copy_headers Authorization
+        }
+
+        reverse_proxy chromium:3000
+    }
+}
+
 # Woodpecker CI. Has its own login (GitHub), and GitHub webhooks must reach /api/hook, so no TinyAuth
 ci.itayvak.com {
     reverse_proxy woodpecker-server:8000

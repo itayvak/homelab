@@ -21,7 +21,15 @@ services:
       # Selfie Timelapse (selfie-timelapse/)
       - TINYAUTH_APPS_TIMELAPSE_CONFIG_DOMAIN=timelapse.itayvak.com
       - TINYAUTH_APPS_TIMELAPSE_USERS_ALLOW=itayvak
+      # Remote Chromium (chromium/)
+      - TINYAUTH_APPS_BROWSER_CONFIG_DOMAIN=browser.itayvak.com
+      - TINYAUTH_APPS_BROWSER_USERS_ALLOW=itayvak
+      # After login, pass the container's own credentials on to it
+      - TINYAUTH_APPS_BROWSER_RESPONSE_BASICAUTH_USERNAME=${BROWSER_USER}
+      - TINYAUTH_APPS_BROWSER_RESPONSE_BASICAUTH_PASSWORD=${BROWSER_PASSWORD}
       - TINYAUTH_ANALYTICS_ENABLED=false
+      # Login page background (loaded by the visitor's browser)
+      - TINYAUTH_UI_BACKGROUNDIMAGE=https://mir-s3-cdn-cf.behance.net/project_modules/fs/ca564174146871.5c23f22e5dd6e.jpg
     volumes:
       - /apps/data/tinyauth:/data
     deploy:

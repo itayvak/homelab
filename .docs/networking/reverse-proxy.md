@@ -43,6 +43,7 @@ These are the routes in the Caddyfile:
 | `auth.itayvak.com`       | `tinyauth:3000`     | See [TinyAuth login](#tinyauth-login) |
 | `timelapse.itayvak.com`  | `selfie-timelapse:5000` | See [Selfie Timelapse](#selfie-timelapse) |
 | `ci.itayvak.com`         | `woodpecker-server:8000` | See [Woodpecker CI](#woodpecker-ci) |
+| `browser.itayvak.com`    | `chromium:3000`     | See [Remote browser](#remote-browser) |
 
 The Caddyfile also has a commented-out `testing.itayvak.com` block. Uncomment it and point it at a container to try a new app on a temporary address.
 
@@ -67,7 +68,7 @@ The Caddyfile route for Immich is a plain reverse proxy, with no special upload 
 
 ## TinyAuth login
 
-Apps that have no login of their own sit behind [TinyAuth](https://github.com/tinyauthapp/tinyauth), a login page at `auth.itayvak.com` (`/apps/deploy/tinyauth`, the `tinyauth` container). Today that's only [Selfie Timelapse](#selfie-timelapse). Caddy asks TinyAuth about every request to a protected site (`forward_auth`), and sends visitors who aren't logged in to the login page.
+Apps that have no login of their own sit behind [TinyAuth](https://github.com/tinyauthapp/tinyauth), a login page at `auth.itayvak.com` (`/apps/deploy/tinyauth`, the `tinyauth` container). Today that's [Selfie Timelapse](#selfie-timelapse) and the [remote browser](#remote-browser). Caddy asks TinyAuth about every request to a protected site (`forward_auth`), and sends visitors who aren't logged in to the login page.
 
 - **Login.** The username and password hash are in `/apps/deploy/tinyauth/.env`. A session lasts 12 hours. 3 wrong passwords lock the username for 5 minutes.
 - **Only listed domains are allowed.** TinyAuth denies every domain except the ones in its `TINYAUTH_APPS_*` settings. To protect a new site, add a `TINYAUTH_APPS_<NAME>_CONFIG_DOMAIN` and `_USERS_ALLOW` pair to its compose file, and copy the `timelapse.itayvak.com` block in the Caddyfile.
@@ -96,6 +97,16 @@ cd /apps/deploy/tinyauth && docker compose up -d
 The container publishes no port. It talks to Immich directly at `immich_server:2283` on the `homelab` network, with an Immich API key in `/apps/deploy/selfie-timelapse/.env`. Its settings are in `/apps/data/selfie-timelapse`, and the generated photos and videos are in `/apps/storage/media/selfie-timelapse`. Neither is backed up, since everything can be generated again.
 
 It's a one-off tool, so I can stop it with `docker compose down` when I'm not using it. The route then shows a 502 after login. If I remove it for good, TinyAuth has nothing left to protect, so I can remove `tinyauth/`, `/apps/data/tinyauth`, and the `auth.itayvak.com` block and `(cloudflare_only)` snippet in the Caddyfile too.
+
+## Remote browser
+
+`browser.itayvak.com` is [linuxserver/chromium](https://docs.linuxserver.io/images/docker-chromium/) (`/apps/deploy/chromium`, the `chromium` container): a Chromium running on the homelab that I use from a browser tab on my work PC, so sites are reached from the home connection instead of the work network. The picture is streamed over a websocket, so everything goes through Cloudflare and Caddy like a normal page, and no extra port is needed.
+
+- **TinyAuth login** at `auth.itayvak.com`. The domain is allowed with the `TINYAUTH_APPS_BROWSER_*` settings in `tinyauth/docker-compose.yaml`.
+- **The container's own login is filled in automatically.** The container has its own username and password (`CUSTOM_USER` and `PASSWORD` in `/apps/deploy/chromium/.env`). After the TinyAuth login, TinyAuth returns them as a basic auth header, and Caddy copies it into every request (`copy_headers Authorization`), so I never type them. The same values are in `/apps/deploy/tinyauth/.env` as `BROWSER_USER` and `BROWSER_PASSWORD`. To change them, change both files and recreate both containers.
+- **Cloudflare only**, with the `(cloudflare_only)` snippet and `route { }` block, like Selfie Timelapse.
+- **Files.** The sidebar's file panel serves `~/Downloads` (`FILE_MANAGER_PATH`), so downloads can be fetched to the work PC and uploads land there.
+- **Data.** The browser profile (logins, history, bookmarks) and downloads are in `/apps/data/chromium`. They aren't backed up.
 
 ## Woodpecker CI
 
