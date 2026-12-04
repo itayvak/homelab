@@ -1,0 +1,28 @@
+services:
+  zot:
+    image: ghcr.io/project-zot/zot:v2.1.23
+    container_name: zot
+    restart: unless-stopped
+    user: 1000:1000
+    # No published port: reached through Caddy at registry.itayvak.com
+    volumes:
+      - ./config.json:/etc/zot/config.json:ro
+      # Users and their token hashes. Managed with add-user.sh, not in Git
+      - /apps/data/zot:/etc/zot/auth:ro
+      - /apps/storage/media/zot:/var/lib/registry
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/zot-linux-amd64", "healthcheck", "/etc/zot/config.json"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1g
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

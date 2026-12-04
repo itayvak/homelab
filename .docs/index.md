@@ -8,7 +8,7 @@ Everything runs in Docker containers, deployed with Docker Compose and exposed t
 
 | I want to...                                   | Go to                                   |
 | ---------------------------------------------- | --------------------------------------- |
-| See what is running and at which address       | [Services](services.md)                 |
+| See what is running and at which address       | [Services](services/index.md)                 |
 | Find where files and data live on the server   | [Filesystem](filesystem.md)             |
 | Understand how traffic reaches the services    | [Networking](networking/index.md)  |
 | Add a new service to the reverse proxy         | [Reverse proxy](networking/reverse-proxy.md) |

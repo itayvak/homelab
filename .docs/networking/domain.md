@@ -25,7 +25,7 @@ It is configured to:
 ## Effects of the Cloudflare proxy
 
 - My home IP address is not exposed in DNS.
-- Cloudflare applies its own limits to traffic that goes through it. For example, it limits the size of uploads, which matters for Immich. See [Reverse proxy](reverse-proxy.md#immich).
+- Cloudflare applies its own limits to traffic that goes through it. For example, it limits the size of uploads, which matters for Immich (see [Immich](../services/immich.md)) and for pushing big images to the [container registry](../services/registry.md#big-pushes-and-cloudflare).
 
 ## Cloudflare encryption mode
 

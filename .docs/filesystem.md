@@ -38,7 +38,7 @@ Check free space with `df -h /apps/data /apps/storage`.
 2. Create the data directory at `/apps/data/<SERVICE_NAME>` (small data) or `/apps/storage/media/<SERVICE_NAME>` (large data), and mount it in the compose file.
 3. Add the service to the reverse proxy in `/apps/deploy/caddy/config/Caddyfile`, see [Reverse proxy](networking/reverse-proxy.md#adding-a-new-service).
 4. If it holds data I care about, create a Borg repository and add it to `run-backup.sh`, see [Backups](backups/index.md).
-5. Add it to the [Services](services.md) table.
+5. Add it to the [Services](services/index.md) table.
 6. Commit and push the change.
 
 ## Deploy directory conventions
@@ -65,6 +65,7 @@ Every service in `/apps/deploy/<SERVICE_NAME>` follows these rules:
 | `/apps/data/woodpecker/server`       | `itayvak`             | Woodpecker server database. The server container runs as UID 1000 (`user:` in its compose file). |
 | `/apps/data/woodpecker/agent`        | `root`                | Woodpecker agent ID. The agent container runs as root.                       |
 | `/apps/data/minecraft`               | `itayvak`             | Minecraft world and server files. The container runs as UID 1000. |
+| `/apps/data/zot`, `/apps/storage/media/zot` | `itayvak`      | Registry users (`htpasswd`, mode `600`) in `data`, images in `storage`. The Zot container runs as UID 1000. |
 | `/apps/data/planka/app-data`          | `itayvak`             | The Planka container runs as UID 1000, so it needs to write uploads here.    |
 | `/apps/deploy/immich-stack/logs`      | `itayvak`             | The Immich Stack container runs as UID 1000.                                 |
 | `/apps/data/immich`                   | UID `999`, mode `700` | The Immich PostgreSQL container owns it. Don't change this.                  |

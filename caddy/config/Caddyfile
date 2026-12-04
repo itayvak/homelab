@@ -3,12 +3,6 @@ secret.itayvak.com {
     reverse_proxy youaregay:80
 }
 
-# Dynamic route for testing new apps
-# Comment/Uncomment this based on usage
-#testing.itayvak.com {
-#    reverse_proxy ...
-#}
-
 notes.itayvak.com {
     # Android launches an installed PWA as a cross-site navigation, which SiYuan rejects.
     # Allow that for the app's entry pages only; API requests stay protected.
@@ -115,4 +109,10 @@ browser.itayvak.com {
 # Woodpecker CI. Has its own login (GitHub), and GitHub webhooks must reach /api/hook, so no TinyAuth
 ci.itayvak.com {
     reverse_proxy woodpecker-server:8000
+}
+
+# Zot container registry (zot/). Has its own login (users and tokens), so no TinyAuth.
+# Not Cloudflare-only on purpose: pushes too big for Cloudflare come straight from the LAN or Tailscale.
+registry.itayvak.com {
+    reverse_proxy zot:5000
 }

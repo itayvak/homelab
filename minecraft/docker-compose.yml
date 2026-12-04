@@ -16,7 +16,7 @@ services:
       # Runs as UID 1000 (itayvak), the image default
       - UID=1000
       - GID=1000
-      - MOTD=itays forever world :)
+      - MOTD=itays forever world :) - Release 1.6.4
       - DIFFICULTY=normal
       - MAX_PLAYERS=10
       - ONLINE_MODE=TRUE

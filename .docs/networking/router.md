@@ -2,7 +2,7 @@
 
 The home router exposes the required ports, and sends web traffic to the homelab so that Caddy can receive it.
 
-To configure the router, access http://192.168.1.1/ on a device in the home LAN and log into the admin account (credentials stored in Vaultwarden). The configurations that were set up are described here:
+To configure the router, access http://10.100.102.1/ on a device in the home LAN and log into the admin account (credentials stored in Vaultwarden). The configurations that were set up are described here:
 
 ## Port forwarding
 
@@ -17,9 +17,9 @@ To be able to access the router from the internet, these ports are published via
 These are the ports Caddy publishes, see [Reverse proxy](reverse-proxy.md#how-caddy-is-deployed).
 
 !!! warning "Don't forward other ports"
-    Immich also publishes port 2283 directly on the homelab, without HTTPS. This is on purpose, so that large uploads on the home network can bypass Cloudflare, see [Reverse proxy](reverse-proxy.md#immich). It is only meant for the local network, so don't forward it on the router. Everything from outside goes through Caddy.
+    Immich also publishes port 2283 directly on the homelab, without HTTPS. This is on purpose, so that large uploads on the home network can bypass Cloudflare, see [Immich](../services/immich.md). It is only meant for the local network, so don't forward it on the router. Everything from outside goes through Caddy.
 
-    The same goes for the Minecraft server's port 25565. It is only meant to be reached over Tailscale, see [Remote access](remote-access.md#minecraft).
+    The same goes for the Minecraft server's port 25565. It is only meant to be reached over Tailscale, see [Minecraft](../services/minecraft.md).
 
 ## Fixed address
 
@@ -27,12 +27,15 @@ The homelab has a reserved local IP address, so that DHCP doesn't change its add
 
 | Hostname          | IP address      | MAC Address         |
 | ----------------- | --------------- | ------------------- |
-| `itayvak-homelab` | `192.168.1.221` | `50:9a:4c:2b:2a:90` |
+| `itayvak-homelab` | `10.100.102.5`  | `50:9a:4c:2b:2a:90` |
 
 Things that depend on this address:
 
 - The [port forwarding](#port-forwarding) rules send traffic to it, so they stop working if the address changes.
-- The direct Immich address on the home network, `http://192.168.1.221:2283`, see [Reverse proxy](reverse-proxy.md#immich).
+- The direct Immich address on the home network, `http://10.100.102.5:2283`, see [Immich](../services/immich.md).
+- The hosts-file line for pushing big images to the registry from home, see [Container registry](../services/registry.md#big-pushes-and-cloudflare).
+
+The Tailscale address (`100.73.163.72`) doesn't depend on the router, so Tailscale-only services like [Minecraft](../services/minecraft.md) and the [registry's CI pushes](../services/registry.md#pushing-from-woodpecker-ci) keep working if it changes.
 
 !!! note
     If the network card or the whole machine is replaced, the MAC address changes, and the lease has to be updated with the new one. Otherwise the homelab gets a different address and the port forwarding breaks.
