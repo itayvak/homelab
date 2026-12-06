@@ -149,6 +149,14 @@ ci.itayvak.com {
     }
 }
 
+# WTFIMMA money tracker (wtfimma/). Has its own login, so no TinyAuth.
+money.itayvak.com {
+    route {
+        import cloudflare_only
+        reverse_proxy wtfimma:3000
+    }
+}
+
 # Zot container registry (zot/). Has its own login (users and tokens), so no TinyAuth.
 # Not Cloudflare-only on purpose: pushes too big for Cloudflare come straight from the LAN or Tailscale.
 registry.itayvak.com {

@@ -1,0 +1,46 @@
+services:
+  wtfimma:
+    # Built by Woodpecker CI from ~/personal_projects/wtfimma on every push to main.
+    # Update with: docker compose pull && docker compose up -d
+    image: registry.itayvak.com/wtfimma:latest
+    container_name: wtfimma
+    restart: unless-stopped
+    # No published port: reached through Caddy at money.itayvak.com
+    environment:
+      # The app creates its tables on first start
+      - DATABASE_URL=postgres://wtfimma:${POSTGRES_PASSWORD}@wtfimma_postgres:5432/wtfimma
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1g
+    networks:
+      - homelab
+      - db
+
+  postgres:
+    image: postgres:17
+    container_name: wtfimma_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=wtfimma
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=wtfimma
+    volumes:
+      - /apps/data/wtfimma/db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wtfimma -d wtfimma"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Only on the private db network, so other containers on homelab can't reach it
+    networks:
+      - db
+
+networks:
+  homelab:
+    external: true
+  db:

@@ -19,6 +19,7 @@ These are the services I currently have on the homelab. Services with more to ex
 | [Chromium](remote-browser.md) | Remote browser for browsing through the homelab from the work PC (login at auth.itayvak.com) | [browser.itayvak.com](https://browser.itayvak.com) | No |
 | [Woodpecker CI](woodpecker.md) | CI that runs pipelines for my GitHub repos (login with GitHub) | [ci.itayvak.com](https://ci.itayvak.com) | No |
 | [Container registry](registry.md) | Zot, a private Docker registry for my own projects' images (login with a user and token) | [registry.itayvak.com](https://registry.itayvak.com) | No |
+| [WTFIMMA](wtfimma.md) | My own money tracker: imports bank statements and shows spending (own login) | [money.itayvak.com](https://money.itayvak.com) | No |
 | [Minecraft](minecraft.md) | Vanilla Minecraft 1.6.4 server, whitelist only. Public, and also over Tailscale at `mc.itayvak.com`, see [Minecraft](minecraft.md) | `minecraft.itayvak.com` | No |
 
 Backups are described in [Backups](../backups/index.md).

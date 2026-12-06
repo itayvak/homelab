@@ -20,6 +20,12 @@ The permissions are set under `http.accessControl` in `/apps/deploy/zot/config.j
 
 So a new user can only pull until I add them to the `push` group.
 
+A repository can also have its own entry under `repositories`, next to `**`. Zot then uses only that entry for the repository and ignores `**`, so the entry has to list everything again, including the `push` group. This is how a CI user gets push access to one repository only:
+
+| Repository | Who can push, besides `itayvak` | Everyone else logged in |
+| ---------- | -------------------------------- | ------------------------ |
+| `wtfimma`  | `ci` and the `push` group        | Pull only                |
+
 ## Users and tokens
 
 `add-user.sh` creates a user with a random token, and prints the token once. Only a hash of it is stored, so a lost token can't be recovered, only replaced:
@@ -45,6 +51,16 @@ docker push registry.itayvak.com/myapp:1.0
 docker pull registry.itayvak.com/myapp:1.0
 ```
 
+## Pulling on the homelab
+
+Services on the homelab that run my own images, like [WTFIMMA](wtfimma.md), pull them as the `homelab` user. It isn't in the `push` group, so it can only pull. Docker on the host is logged in with it, as `itayvak`, and keeps the token in `~/.docker/config.json`. To set it up again, or to replace the token:
+
+```bash
+cd /apps/deploy/zot
+./add-user.sh homelab
+docker login registry.itayvak.com -u homelab   # paste the token
+```
+
 ## Big pushes and Cloudflare
 
 `registry.itayvak.com` goes through the Cloudflare proxy like every other site, see [Domain](../networking/domain.md). Cloudflare rejects uploads over 100 MB, and `docker push` uploads each image layer in one request. So **a push with a layer over 100 MB fails** through Cloudflare with `413 Request Entity Too Large`. Pulls aren't limited.
@@ -68,18 +84,26 @@ A repo in [Woodpecker](woodpecker.md) can build its image and push it here on ev
 
 ### One-time setup
 
-1. Create a `ci` user, and let it push:
+1. Create a `ci` user, if it doesn't exist yet (`./add-user.sh ci` in `/apps/deploy/zot`). Don't add it to the `push` group, since that would let it push to every repository.
 
-    ```bash
-    cd /apps/deploy/zot
-    ./add-user.sh ci
-    # add "ci" to groups.push.users in config.json, then:
-    docker compose up -d --force-recreate
+2. Let `ci` push to this repository only. Add an entry for it under `http.accessControl.repositories` in `config.json`, next to `**`, then recreate the container with `docker compose up -d --force-recreate`:
+
+    ```json
+    "myapp": {
+      "anonymousPolicy": [],
+      "defaultPolicy": ["read"],
+      "policies": [
+        { "groups": ["push"], "actions": ["read", "create", "update"] },
+        { "users": ["ci"], "actions": ["read", "create", "update"] }
+      ]
+    }
     ```
 
-2. In Woodpecker, open the repo's **Settings → Secrets** and add a secret named `registry_token` with the `ci` token. Don't limit it to plugins only, since this step isn't a plugin step.
+    `update` is needed because every build overwrites the `latest` tag. `delete` isn't given: the [cleanup](#container-registry) deletes old tags.
 
-One `ci` user can serve every repo. If a repo should be cut off on its own later, give it its own user instead (`./add-user.sh ci-myapp`).
+3. In Woodpecker, open the repo's **Settings → Secrets** and add a secret named `registry_token` with the `ci` token. Don't limit it to plugins only, since this step isn't a plugin step.
+
+One `ci` user can serve every repo, with one entry per repository. If a repo should be cut off on its own later, give it its own user instead (`./add-user.sh ci-myapp`).
 
 ### The pipeline
 

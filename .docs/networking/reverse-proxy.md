@@ -44,6 +44,7 @@ These are the routes in the Caddyfile:
 | `timelapse.itayvak.com`  | `selfie-timelapse:5000` | See [Selfie Timelapse](../services/selfie-timelapse.md) |
 | `ci.itayvak.com`         | `woodpecker-server:8000` | See [Woodpecker CI](../services/woodpecker.md) |
 | `browser.itayvak.com`    | `chromium:3000`     | See [Remote browser](../services/remote-browser.md) |
+| `money.itayvak.com`      | `wtfimma:3000`      | See [WTFIMMA](../services/wtfimma.md) |
 | `registry.itayvak.com`   | `zot:5000`          | See [Container registry](../services/registry.md) |
 
 The Caddyfile also has a commented-out `testing.itayvak.com` block. Uncomment it and point it at a container to try a new app on a temporary address.

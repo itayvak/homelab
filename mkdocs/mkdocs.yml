@@ -38,6 +38,7 @@ nav:
         - Remote browser: services/remote-browser.md
         - Woodpecker CI: services/woodpecker.md
         - Container registry: services/registry.md
+        - WTFIMMA: services/wtfimma.md
         - Minecraft: services/minecraft.md
     - Filesystem: filesystem.md
     - Networking:

@@ -35,6 +35,14 @@
           "policies": [
             { "groups": ["push"], "actions": ["read", "create", "update"] }
           ]
+        },
+        "wtfimma": {
+          "anonymousPolicy": [],
+          "defaultPolicy": ["read"],
+          "policies": [
+            { "groups": ["push"], "actions": ["read", "create", "update"] },
+            { "users": ["ci"], "actions": ["read", "create", "update"] }
+          ]
         }
       },
       "adminPolicy": {
