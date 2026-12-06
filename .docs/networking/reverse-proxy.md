@@ -54,14 +54,28 @@ Caddy handles HTTPS by itself. For every subdomain in the Caddyfile it requests 
 
 This only works if Caddy is reachable from the internet on ports 80 and 443, see [Router](router.md).
 
+## Cloudflare only
+
+Every site except `registry.itayvak.com` drops requests that don't come from [Cloudflare's IP ranges](https://www.cloudflare.com/ips/), so nobody can reach them by connecting to the home IP directly. This matters because `minecraft.itayvak.com` is not proxied, so the home IP is public, see [Minecraft](../services/minecraft.md#public-access).
+
+- The ranges are in the `(cloudflare_only)` snippet in the Caddyfile. If Cloudflare changes them, the sites stop loading, and the list needs updating.
+- Each site imports it as the first thing inside `route { }`. Caddy's default order runs `reverse_proxy` before `abort`, so without `route` the check would do nothing.
+- The registry is left out on purpose, so that big pushes can skip Cloudflare, see [Container registry](../services/registry.md#big-pushes-and-cloudflare).
+
+To check that it works, a direct request should fail with no response, while the normal address still loads:
+
+```bash
+curl -k --resolve photos.itayvak.com:443:127.0.0.1 https://photos.itayvak.com/
+```
+
 ## Sites behind TinyAuth
 
 Sites with no login of their own are protected by [TinyAuth](../services/tinyauth.md): today `timelapse.itayvak.com` and `browser.itayvak.com`. Their Caddy blocks are built the same way. The `auth.itayvak.com` login page has the same Cloudflare check and headers, without the login check:
 
-- **Cloudflare only.** Requests that don't come from [Cloudflare's IP ranges](https://www.cloudflare.com/ips/) are dropped, so nobody can reach these sites by connecting to the home IP directly. The ranges are in the `(cloudflare_only)` snippet in the Caddyfile. If Cloudflare changes them, the sites stop loading, and the list needs updating.
+- **Cloudflare only,** like every other site, see [above](#cloudflare-only).
 - **Login check.** `forward_auth tinyauth:3000` asks TinyAuth about every request, and sends visitors who aren't logged in to `auth.itayvak.com`. The real client IP is passed on from Cloudflare's `Cf-Connecting-Ip` header.
 - **Everything is inside `route { }`,** so the Cloudflare check runs before anything else. Caddy's default order would run some handlers before `abort`.
-- **Security headers** (from the snippet): HSTS, `X-Frame-Options DENY`, `nosniff`, `no-referrer`.
+- **Security headers** (from the `(security_headers)` snippet): HSTS, `X-Frame-Options DENY`, `nosniff`, `no-referrer`. Only these three sites use it, because on other apps these headers can break features such as frames or CSRF checks.
 
 To protect a new site, copy the `timelapse.itayvak.com` block and allow the domain in TinyAuth, see [TinyAuth](../services/tinyauth.md#protecting-a-new-site).
 
@@ -85,7 +99,10 @@ To protect a new site, copy the `timelapse.itayvak.com` block and allow the doma
 
     ```text
     myapp.itayvak.com {
-        reverse_proxy myapp:8080
+        route {
+            import cloudflare_only
+            reverse_proxy myapp:8080
+        }
     }
     ```
 
@@ -105,4 +122,5 @@ No DNS change is needed, because the wildcard record already covers every subdom
 
 - **502 Bad Gateway:** Caddy can't reach the container. Check that the container is running, that it is on the `homelab` network (`docker network inspect homelab`), and that the port in the Caddyfile is the port the app listens on inside the container.
 - **Certificate errors on a new subdomain:** look at the Caddy logs with `docker logs caddy`. Caddy needs ports 80 and 443 reachable from the internet to get a certificate.
+- **A site doesn't load at all (connection closed, no error page):** the request probably didn't come from a Cloudflare IP, see [Cloudflare only](#cloudflare-only). Check that the DNS record is still proxied, and that Cloudflare's IP ranges haven't changed.
 - **A change is not picked up:** validate and reload Caddy as shown above, or restart it with `docker compose restart` in `/apps/deploy/caddy`.

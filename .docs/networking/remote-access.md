@@ -22,7 +22,7 @@ This is regular OpenSSH on the server. Tailscale SSH is not enabled, so the norm
 ## What it doesn't do
 
 - **No router configuration is needed.** Tailscale connects outward, so there is no port forwarding for it, and port 22 is not forwarded, see [Router](router.md#port-forwarding).
-- **It is separate from the web traffic.** The services are still reached through Cloudflare and Caddy, see [Networking](index.md). Tailscale is only for administering the server, the offsite backup and the [Minecraft server](../services/minecraft.md).
+- **It is separate from the web traffic.** The services are still reached through Cloudflare and Caddy, see [Networking](index.md). Tailscale is only for administering the server, the offsite backup and [Minecraft at `mc.itayvak.com`](../services/minecraft.md#tailscale-access).
 
 ## Offsite backups
 

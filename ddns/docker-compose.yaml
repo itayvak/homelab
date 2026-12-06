@@ -8,3 +8,15 @@ services:
       - ZONE=itayvak.com
       - SUBDOMAIN=*
       - PROXIED=true
+
+  # Minecraft is raw TCP, which the Cloudflare proxy can't carry, so its record is
+  # DNS-only and points straight at the home IP. See .docs/services/minecraft.md
+  ddns-minecraft:
+    image: oznu/cloudflare-ddns:latest
+    container_name: ddns-minecraft
+    restart: unless-stopped
+    environment:
+      - API_KEY=${API_KEY}
+      - ZONE=itayvak.com
+      - SUBDOMAIN=minecraft
+      - PROXIED=false

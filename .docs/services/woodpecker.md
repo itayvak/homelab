@@ -4,7 +4,7 @@
 
 - **Two containers.** `woodpecker-server` is the web UI and API. `woodpecker-agent` connects to it on `woodpecker-server:9000` and runs the pipeline steps, up to 2 pipelines at a time (`WOODPECKER_MAX_WORKFLOWS`).
 - **Login is with GitHub,** through an OAuth app on my GitHub account. Its homepage is `https://ci.itayvak.com` and its callback URL is `https://ci.itayvak.com/authorize`. Only `itayvak` can log in (`WOODPECKER_ADMIN`, with `WOODPECKER_OPEN=false`).
-- **No TinyAuth or Cloudflare-only block.** GitHub sends webhooks to `ci.itayvak.com/api/hook` when I push, and the GitHub login also redirects here, so the route has to be a plain reverse proxy.
+- **No TinyAuth.** GitHub sends webhooks to `ci.itayvak.com/api/hook` when I push, and the GitHub login also redirects here, so there can't be a login page in front. It still has the [Cloudflare-only check](../networking/reverse-proxy.md#cloudflare-only) like the other sites, since webhooks and the login redirect both arrive through Cloudflare.
 - **Secrets** are in `/apps/deploy/woodpecker/.env`: the OAuth app's client ID and secret, the agent secret that the server and agent share, and the gRPC secret that signs their connection. Without a fixed gRPC secret, the server makes a new one on every restart and the agent loses its connection.
 - **Building and pushing Docker images** to my registry is explained in [Container registry](registry.md#pushing-from-woodpecker-ci).
 - **Data** is in `/apps/data/woodpecker/server` (an SQLite database with repos, pipeline history and pipeline secrets). It isn't backed up. If it is lost, I log in again, re-enable the repos and re-enter the pipeline secrets.
