@@ -4,7 +4,8 @@ services:
     container_name: vaultwarden
     restart: unless-stopped
     environment:
-      DOMAIN: "https://vw.domain.tld"
+      DOMAIN: "https://passwords.itayvak.com"
+      SIGNUPS_ALLOWED: "false"
     volumes:
       - /apps/data/vaultwarden/:/data/
     networks:
