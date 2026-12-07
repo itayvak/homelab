@@ -1,6 +1,6 @@
 services:
   woodpecker-server:
-    image: woodpeckerci/woodpecker-server:v3.20.1
+    image: woodpeckerci/woodpecker-server:v3.21.0
     user: 1000:1000
     container_name: woodpecker-server
     restart: unless-stopped
@@ -27,7 +27,7 @@ services:
       - homelab
 
   woodpecker-agent:
-    image: woodpeckerci/woodpecker-agent:v3.20.1
+    image: woodpeckerci/woodpecker-agent:v3.21.0
     container_name: woodpecker-agent
     restart: unless-stopped
     command: agent
